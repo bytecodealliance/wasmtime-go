@@ -41,6 +41,9 @@ jobs:
       env:
         GODEBUG: cgocheck=1
         GOGC: 1
+    # Move the goroutine stack at every function prologue, which makes the Go
+    # runtime check each live pointer slot on the stack for invalid values.
+    - run: go test "-gcflags=all=-d=maymorestack=runtime.mayMoreStackMove"
     - run: go clean -cache
     - name: Test bazel build on *nix
       shell: bash
