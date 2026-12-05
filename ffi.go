@@ -51,6 +51,11 @@ import (
 // Convert a Go string into an owned `wasm_byte_vec_t`
 func stringToByteVec(s string) C.wasm_byte_vec_t {
 	vec := C.wasm_byte_vec_t{}
+	// An empty vector allocated by C has a non-null placeholder address as
+	// its data pointer, which Go must not hold, so return the zero value.
+	if len(s) == 0 {
+		return vec
+	}
 	C.wasm_byte_vec_new_uninitialized(&vec, C.size_t(len(s)))
 	C.memcpy(unsafe.Pointer(vec.data), unsafe.Pointer(C._GoStringPtr(s)), vec.size)
 	runtime.KeepAlive(s)

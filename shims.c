@@ -5,6 +5,10 @@ wasmtime_store_t *go_store_new(wasm_engine_t *engine, size_t env) {
   return wasmtime_store_new(engine, (void*) env, goFinalizeStore);
 }
 
+// An empty `args` or `results` array may arrive with a non-null placeholder
+// address rather than a real pointer. Go requires every pointer-typed value to
+// hold either a valid pointer or nil, so empty arrays are passed to Go as NULL.
+
 static wasm_trap_t* trampoline(
    void *env,
    wasmtime_caller_t *caller,
@@ -14,8 +18,8 @@ static wasm_trap_t* trampoline(
    size_t nresults
 ) {
     return goTrampolineNew(caller, (size_t) env,
-        (wasmtime_val_t*) args, nargs,
-        results, nresults);
+        nargs ? (wasmtime_val_t*) args : NULL, nargs,
+        nresults ? results : NULL, nresults);
 }
 
 static wasm_trap_t* wrap_trampoline(
@@ -27,8 +31,8 @@ static wasm_trap_t* wrap_trampoline(
    size_t nresults
 ) {
     return goTrampolineWrap(caller, (size_t) env,
-        (wasmtime_val_t*) args, nargs,
-        results, nresults);
+        nargs ? (wasmtime_val_t*) args : NULL, nargs,
+        nresults ? results : NULL, nresults);
 }
 
 void go_func_new(
