@@ -17,3 +17,12 @@ func (cfg *Config) SetConcurrencySupport(enabled bool) {
 	C.wasmtime_config_concurrency_support_set(cfg.ptr(), C.bool(enabled))
 	runtime.KeepAlive(cfg)
 }
+
+// SetWasmComponentModelAsync configures whether component-model async
+// support is enabled, required to call an async-lifted component
+// function (ComponentFunc.CallAsync) rather than trapping with
+// "cannot synchronously call an async function".
+func (cfg *Config) SetWasmComponentModelAsync(enabled bool) {
+	C.wasmtime_config_wasm_component_model_async_set(cfg.ptr(), C.bool(enabled))
+	runtime.KeepAlive(cfg)
+}

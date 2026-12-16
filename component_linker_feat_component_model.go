@@ -8,7 +8,8 @@ import "runtime"
 // ComponentLinker is used to satisfy the imports of a [Component] and
 // instantiate it. Use [NewComponentLinker] to create one.
 type ComponentLinker struct {
-	_ptr *C.wasmtime_component_linker_t
+	_ptr   *C.wasmtime_component_linker_t
+	locked bool
 }
 
 // NewComponentLinker creates a new [ComponentLinker] for the given engine.
@@ -30,6 +31,9 @@ func (l *ComponentLinker) ptr() *C.wasmtime_component_linker_t {
 	ret := l._ptr
 	if ret == nil {
 		panic("object has been closed already")
+	}
+	if l.locked {
+		panic("component linker is exclusively borrowed by a linker instance")
 	}
 	maybeGC()
 	return ret
@@ -78,7 +82,32 @@ func (l *ComponentLinker) DefineUnknownImportsAsTraps(component *Component) erro
 // wasmtime-py's `Linker.locked` for the reference pattern). The
 // `wasmtime_component_linker_allow_shadowing` knob is meaningful only once
 // definitions exist, so it will be wired up alongside the host-side API.
-// TODO: WASIp2 / wasi:http integration via `wasmtime_component_linker_add_*`.
+
+// AddWASIP2 defines Wasmtime's synchronous WASIp2 interfaces in this linker.
+func (l *ComponentLinker) AddWASIP2() error {
+	err := C.wasmtime_component_linker_add_wasip2(l.ptr())
+	runtime.KeepAlive(l)
+	if err != nil {
+		return mkError(err)
+	}
+	return nil
+}
+
+// AddWASIP2Async defines Wasmtime's WASIp2 interfaces in this linker
+// using async bindings, required on a store whose Engine has
+// Config.SetWasmComponentModelAsync enabled - AddWASIP2's own sync
+// registration produces `wasi:io` resource types
+// (`error`/`pollable`/...) that a component instantiated on such a
+// store reports as mismatched against its own imports, even though
+// nothing about the component's own use of wasi:io is otherwise async.
+func (l *ComponentLinker) AddWASIP2Async() error {
+	err := C.wasmtime_component_linker_add_wasip2_async(l.ptr())
+	runtime.KeepAlive(l)
+	if err != nil {
+		return mkError(err)
+	}
+	return nil
+}
 
 // Close deallocates this linker's state explicitly.
 //
@@ -86,6 +115,9 @@ func (l *ComponentLinker) DefineUnknownImportsAsTraps(component *Component) erro
 func (l *ComponentLinker) Close() {
 	if l._ptr == nil {
 		return
+	}
+	if l.locked {
+		panic("component linker is exclusively borrowed by a linker instance")
 	}
 	runtime.SetFinalizer(l, nil)
 	C.wasmtime_component_linker_delete(l._ptr)

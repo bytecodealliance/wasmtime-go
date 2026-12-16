@@ -83,7 +83,6 @@ func (ct *ComponentType) itemNth(i int, isImport bool) (string, *ComponentItem) 
 	var nameP *C.char
 	var nameLen C.size_t
 	var extern *C.wasmtime_component_extern_t
-	var item C.wasmtime_component_item_t
 	var found C.bool
 	if isImport {
 		found = C.wasmtime_component_type_import_nth(
@@ -99,9 +98,10 @@ func (ct *ComponentType) itemNth(i int, isImport bool) (string, *ComponentItem) 
 	if !bool(found) {
 		return "", nil
 	}
+	defer C.wasmtime_component_extern_delete(extern)
 	name := C.GoStringN(nameP, C.int(nameLen))
+	var item C.wasmtime_component_item_t
 	C.wasmtime_component_extern_type(extern, &item)
-	C.wasmtime_component_extern_delete(extern)
 	return name, mkComponentItem(item)
 }
 
