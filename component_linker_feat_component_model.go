@@ -75,7 +75,17 @@ func (l *ComponentLinker) DefineUnknownImportsAsTraps(component *Component) erro
 	return nil
 }
 
-// TODO: WASIp2 / wasi:http integration via `wasmtime_component_linker_add_*`.
+// AddWASIP2 defines Wasmtime's synchronous WASIp2 interfaces in this linker.
+func (l *ComponentLinker) AddWASIP2() error {
+	err := C.wasmtime_component_linker_add_wasip2(l.ptr())
+	runtime.KeepAlive(l)
+	if err != nil {
+		return mkError(err)
+	}
+	return nil
+}
+
+// TODO: wasi:http integration via `wasmtime_component_linker_add_wasi_http`.
 
 // Close deallocates this linker's state explicitly.
 //
