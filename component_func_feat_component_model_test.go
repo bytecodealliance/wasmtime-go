@@ -38,8 +38,8 @@ const byteComponent = `(component
   (core instance $i (instantiate $m))
   (func (export "increment-bytes") (param "bytes" (list u8)) (result (list u8))
     (canon lift (core func $i "increment")
-      (memory $i "memory")
-      (realloc (func $i "realloc")))))`
+      (memory (core memory $i "memory"))
+      (realloc (core func $i "realloc")))))`
 
 func closeComponentVals(values []*ComponentVal) {
 	for _, value := range values {

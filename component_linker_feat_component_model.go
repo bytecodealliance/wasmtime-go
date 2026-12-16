@@ -93,7 +93,21 @@ func (l *ComponentLinker) AddWASIP2() error {
 	return nil
 }
 
-// TODO: wasi:http integration via `wasmtime_component_linker_add_wasi_http`.
+// AddWASIP2Async defines Wasmtime's WASIp2 interfaces in this linker
+// using async bindings, required on a store whose Engine has
+// Config.SetWasmComponentModelAsync enabled - AddWASIP2's own sync
+// registration produces `wasi:io` resource types
+// (`error`/`pollable`/...) that a component instantiated on such a
+// store reports as mismatched against its own imports, even though
+// nothing about the component's own use of wasi:io is otherwise async.
+func (l *ComponentLinker) AddWASIP2Async() error {
+	err := C.wasmtime_component_linker_add_wasip2_async(l.ptr())
+	runtime.KeepAlive(l)
+	if err != nil {
+		return mkError(err)
+	}
+	return nil
+}
 
 // Close deallocates this linker's state explicitly.
 //
