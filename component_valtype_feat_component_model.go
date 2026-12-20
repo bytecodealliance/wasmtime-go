@@ -221,11 +221,13 @@ func (rt *ComponentRecordType) FieldNth(i int) (string, *ComponentValType) {
 	var nameLen C.size_t
 	var out C.wasmtime_component_valtype_t
 	found := C.wasmtime_component_record_type_field_nth(rt.ptr(), C.size_t(i), &nameP, &nameLen, &out)
-	runtime.KeepAlive(rt)
 	if !bool(found) {
+		runtime.KeepAlive(rt)
 		return "", nil
 	}
-	return C.GoStringN(nameP, C.int(nameLen)), mkComponentValType(out)
+	name := C.GoStringN(nameP, C.int(nameLen))
+	runtime.KeepAlive(rt)
+	return name, mkComponentValType(out)
 }
 
 // Close deallocates this record type explicitly.
@@ -320,11 +322,13 @@ func (et *ComponentEnumType) CaseNth(i int) string {
 	var nameP *C.char
 	var nameLen C.size_t
 	found := C.wasmtime_component_enum_type_names_nth(et.ptr(), C.size_t(i), &nameP, &nameLen)
-	runtime.KeepAlive(et)
 	if !bool(found) {
+		runtime.KeepAlive(et)
 		return ""
 	}
-	return C.GoStringN(nameP, C.int(nameLen))
+	name := C.GoStringN(nameP, C.int(nameLen))
+	runtime.KeepAlive(et)
+	return name
 }
 
 // Close deallocates this enum type explicitly.
@@ -370,11 +374,13 @@ func (ft *ComponentFlagsType) FlagNth(i int) string {
 	var nameP *C.char
 	var nameLen C.size_t
 	found := C.wasmtime_component_flags_type_names_nth(ft.ptr(), C.size_t(i), &nameP, &nameLen)
-	runtime.KeepAlive(ft)
 	if !bool(found) {
+		runtime.KeepAlive(ft)
 		return ""
 	}
-	return C.GoStringN(nameP, C.int(nameLen))
+	name := C.GoStringN(nameP, C.int(nameLen))
+	runtime.KeepAlive(ft)
+	return name
 }
 
 // Close deallocates this flags type explicitly.
